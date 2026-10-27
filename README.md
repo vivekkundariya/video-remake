@@ -23,7 +23,7 @@ Requirements: `ffmpeg`, Python 3.10+, and [uv](https://docs.astral.sh/uv/) (reco
 **As a Claude Code plugin**
 
 ```
-/plugin marketplace add <github-user>/video-remake
+/plugin marketplace add vivekkundariya/video-remake
 /plugin install video-remake@video-remake
 ```
 

@@ -6,5 +6,14 @@
     "name": "video-remake contributors"
   },
   "license": "MIT",
-  "keywords": ["video", "animation", "character", "gemini", "ffmpeg", "skill"]
+  "keywords": [
+    "video",
+    "animation",
+    "character",
+    "gemini",
+    "ffmpeg",
+    "skill"
+  ],
+  "homepage": "https://github.com/vivekkundariya/video-remake",
+  "repository": "https://github.com/vivekkundariya/video-remake"
 }
