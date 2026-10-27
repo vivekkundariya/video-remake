@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# remake projects hold source footage and paid generations; keep them out of the repo
+projects/
+*.mp4
+!examples/**/*.mp4

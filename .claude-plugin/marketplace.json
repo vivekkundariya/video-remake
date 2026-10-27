@@ -1,0 +1,13 @@
+{
+  "name": "video-remake",
+  "owner": {
+    "name": "video-remake contributors"
+  },
+  "plugins": [
+    {
+      "name": "video-remake",
+      "source": "./",
+      "description": "Remake a reference video with your own character, scene by scene."
+    }
+  ]
+}

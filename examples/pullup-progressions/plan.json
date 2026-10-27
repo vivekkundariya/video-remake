@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "created": "2026-10-26T17:46:07+00:00",
+  "source": {
+    "video": "inputs/source.mp4",
+    "width": 720,
+    "height": 1280,
+    "fps": "30",
+    "duration": 39.333333,
+    "has_audio": true
+  },
+  "character": {
+    "sheet": "inputs/character.png",
+    "expressions": "inputs/expressions.png",
+    "notes": "Bald, orange skin, black athletic shorts, white sneakers, white wristband with black stripes on the right wrist."
+  },
+  "style": {
+    "prompt": "flat 2D cartoon with clean dark outlines, dark gym, black pull-up rig, warm overhead spotlight",
+    "refs": [
+      "inputs/style_1.png"
+    ]
+  },
+  "settings": {
+    "aspect_ratio": "9:16",
+    "image_backend": "gemini",
+    "video_backend": "gemini",
+    "image_model": "gemini-3-pro-image-preview",
+    "video_model": "gemini-omni-1.1-flash",
+    "image_size": "2K",
+    "video_resolution": "720p",
+    "pose_reference": "frame",
+    "budget_usd": 10.0,
+    "audio": "original",
+    "slowmo": "mci",
+    "jobs": 3,
+    "costs": {
+      "image_usd": 0.14,
+      "video_usd_per_second": 0.1,
+      "video_seconds_estimate": 10
+    },
+    "caption_style": {
+      "font": null,
+      "font_scale": 0.07,
+      "bg": "#FECCCC",
+      "fg": "#E4005F",
+      "pad_x": 0.03,
+      "pad_y": 0.02,
+      "radius": 0.025,
+      "line_gap": 0.008
+    }
+  },
+  "spent_usd": 0.0,
+  "log": [],
+  "scenes": [
+    {
+      "id": "s01",
+      "start": 0.0,
+      "end": 3.333,
+      "frames": {
+        "first": "analysis/s01_first.png",
+        "last": "analysis/s01_last.png",
+        "sheet": "analysis/s01_sheet.png"
+      },
+      "description": "Intro: hanging from the pull-up bar, legs cross near the end",
+      "start_pose": "dead hang from a pull-up bar, front view, full body, feet off the floor",
+      "end_pose": "",
+      "motion": "hangs, then slowly crosses the ankles",
+      "camera": "static locked-off tripod shot",
+      "expression": "confident",
+      "props": "black pull-up rig with a horizontal bar near the top",
+      "invariants": [],
+      "captions": [
+        {
+          "text": "Can't do a pull up?",
+          "y": 0.363
+        },
+        {
+          "text": "Try these 7\nprogressions",
+          "y": 0.508
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s02",
+      "start": 3.333,
+      "end": 5.933,
+      "frames": {
+        "first": "analysis/s02_first.png",
+        "last": "analysis/s02_last.png",
+        "sheet": "analysis/s02_sheet.png"
+      },
+      "description": "Dead hang",
+      "start_pose": "dead hang, arms straight, ankles crossed, front view",
+      "end_pose": "",
+      "motion": "holds a still dead hang, body relaxed",
+      "camera": "static locked-off tripod shot",
+      "expression": "focused",
+      "props": "black pull-up rig",
+      "invariants": [
+        "both hands stay on the bar"
+      ],
+      "captions": [
+        {
+          "text": "Dead hang",
+          "y": 0.5625
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s03",
+      "start": 5.933,
+      "end": 9.867,
+      "frames": {
+        "first": "analysis/s03_first.png",
+        "last": "analysis/s03_last.png",
+        "sheet": "analysis/s03_sheet.png"
+      },
+      "description": "Scapular retractions",
+      "start_pose": "dead hang, arms straight, legs together, front view",
+      "end_pose": "",
+      "motion": "3 slow scapular pulls: shoulders pull down and back, body rises a few centimetres with straight elbows, then relaxes",
+      "camera": "static locked-off tripod shot",
+      "expression": "focused",
+      "props": "black pull-up rig",
+      "invariants": [
+        "elbows stay straight",
+        "both hands stay on the bar"
+      ],
+      "captions": [
+        {
+          "text": "Scap retractions",
+          "y": 0.643
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s04",
+      "start": 9.867,
+      "end": 13.733,
+      "frames": {
+        "first": "analysis/s04_first.png",
+        "last": "analysis/s04_last.png",
+        "sheet": "analysis/s04_sheet.png"
+      },
+      "description": "Inverted row on a low bar",
+      "start_pose": "side view, body straight and inclined under a low bar, heels on the floor, arms straight",
+      "end_pose": "",
+      "motion": "pulls the chest to the bar and lowers, 2 reps",
+      "camera": "static locked-off tripod shot",
+      "expression": "focused",
+      "props": "low horizontal bar in a rack",
+      "invariants": [],
+      "captions": [
+        {
+          "text": "Inverted row",
+          "y": 0.873
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s05",
+      "start": 13.733,
+      "end": 18.233,
+      "frames": {
+        "first": "analysis/s05_first.png",
+        "last": "analysis/s05_last.png",
+        "sheet": "analysis/s05_sheet.png"
+      },
+      "description": "TRX assisted pull up",
+      "start_pose": "side view, leaning back holding TRX straps, heels on the floor",
+      "end_pose": "",
+      "motion": "pulls the body up toward the hands and lowers, 2 reps",
+      "camera": "static locked-off tripod shot",
+      "expression": "gritted teeth",
+      "props": "yellow and black suspension straps from above",
+      "invariants": [],
+      "captions": [
+        {
+          "text": "TRX assisted pull up",
+          "y": 0.789
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s06",
+      "start": 18.233,
+      "end": 22.0,
+      "frames": {
+        "first": "analysis/s06_first.png",
+        "last": "analysis/s06_last.png",
+        "sheet": "analysis/s06_sheet.png"
+      },
+      "description": "Jumping pull ups from a box",
+      "start_pose": "standing on a plyo box holding the bar, front view",
+      "end_pose": "",
+      "motion": "jumps up to chin over bar, lowers back to the box, 2 reps",
+      "camera": "static locked-off tripod shot",
+      "expression": "gritted teeth",
+      "props": "black plyo box under the bar",
+      "invariants": [],
+      "captions": [
+        {
+          "text": "Jumping pull ups",
+          "y": 0.2625
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s07",
+      "start": 22.0,
+      "end": 27.867,
+      "frames": {
+        "first": "analysis/s07_first.png",
+        "last": "analysis/s07_last.png",
+        "sheet": "analysis/s07_sheet.png"
+      },
+      "description": "Band assisted pull ups",
+      "start_pose": "hanging with a purple resistance band looped under the feet, front view",
+      "end_pose": "",
+      "motion": "pulls up with the band's help and lowers, 2 reps",
+      "camera": "static locked-off tripod shot",
+      "expression": "straining",
+      "props": "purple resistance band hanging from the bar",
+      "invariants": [
+        "the band stays looped under the feet"
+      ],
+      "captions": [
+        {
+          "text": "Band assisted pull ups",
+          "y": 0.766
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": null
+      }
+    },
+    {
+      "id": "s08",
+      "start": 27.867,
+      "end": 39.333,
+      "frames": {
+        "first": "analysis/s08_first.png",
+        "last": "analysis/s08_last.png",
+        "sheet": "analysis/s08_sheet.png"
+      },
+      "description": "Negative pull ups",
+      "start_pose": "hanging just above a plyo box, front view",
+      "end_pose": "arms straight in a full dead hang above the box",
+      "motion": "pulls up to chin over the bar, holds, then lowers very slowly over about 6 seconds",
+      "camera": "static locked-off tripod shot",
+      "expression": "gritted teeth",
+      "props": "black plyo box under the bar",
+      "invariants": [
+        "both hands stay on the bar",
+        "the bar stays visible"
+      ],
+      "captions": [
+        {
+          "text": "Negative pull ups",
+          "y": 0.902
+        }
+      ],
+      "still_start": null,
+      "still_end": null,
+      "stills_approved": false,
+      "clip": null,
+      "interaction_id": null,
+      "clip_approved": false,
+      "use": {
+        "in": 0.0,
+        "length": 5.0
+      }
+    }
+  ]
+}

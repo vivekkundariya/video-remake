@@ -1,0 +1,37 @@
+# Lessons from real runs
+
+Collected from remaking an 8-scene, 39 s exercise reel with a cartoon character.
+Add to this file when you learn something new.
+
+## Analysis
+- Same-location jump cuts score low on ffmpeg's scene detector (0.27–0.42 here); the
+  default threshold of 0.2 catches them, while 0.3 missed three.
+- A cut often scores on two consecutive frames; the detector keeps the stronger one.
+- The video stream can be shorter than the audio. Scene ends come from the video stream.
+- Caption changes inside a shot are not cuts. If the user split on a caption change,
+  pass `--cuts` explicitly.
+
+## Stills
+- Always send the character sheet first and name every reference image in the prompt.
+- Approved stills make the best style anchor; consistency improved a lot once one scene was
+  approved and reused.
+- Hard poses (chin over a bar, mid-jump) regress to the most common pose. Three retries,
+  including a stick-figure pose guide, did not fix it. What helps is an `end_pose` still
+  generated from the original's last frame, plus first/last-frame animation, or a different
+  start pose that leads into the hard one.
+- The pose reference also carries the set: with the original frame as a guide, stills copied
+  the source's power rack instead of the style reference's simple rig. Name the set you
+  want in `props` / `style.prompt`, or set `pose_reference` to `none` for scenes where the set matters more.
+
+## Clips
+- Gemini Omni Flash returns about 10 s clips at 24 fps with a soft audio track, even when asked
+  for silence. Assembly re-times and drops the audio.
+- Prompted motion is approximate: expect the pace and number of reps to differ from the source.
+- Stating rules "in every single frame" (hands stay on the bar, the bar stays visible) fixed a
+  hands-off-the-bar glitch in one regeneration.
+- Slowing the active part of a clip 2× with motion interpolation (`mci`) looked clean on flat
+  cartoon art; prefer it over generating longer clips.
+
+## Assembly
+- Allocate frames from cumulative scene boundaries; per-scene rounding lost 0.2 s over 8 scenes.
+- Pad with the last frame (`tpad`) so a short clip can never shorten a scene.

@@ -1,0 +1,10 @@
+{
+  "name": "video-remake",
+  "version": "0.1.0",
+  "description": "Remake a reference video scene-by-scene with your own character: analyze the source, generate consistent stills, animate them, and assemble a captioned video with the original audio.",
+  "author": {
+    "name": "video-remake contributors"
+  },
+  "license": "MIT",
+  "keywords": ["video", "animation", "character", "gemini", "ffmpeg", "skill"]
+}

@@ -1,0 +1,22 @@
+[project]
+name = "video-remake"
+version = "0.1.0"
+description = "Remake a reference video scene by scene with your own character (Claude Code skill)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["google-genai>=1.0", "pillow>=10.1"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["B905"]  # zip() over successive pairs is intentionally non-strict
