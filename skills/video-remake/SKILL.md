@@ -29,6 +29,10 @@ first run. Without uv: `pip install google-genai pillow`, then `python3 <skill-d
   agree. Never loop retries; a regeneration is a new decision for the user.
 - `--backend placeholder` on `init` runs the whole pipeline free and offline, which is
   useful for a dry run or for demonstrating the flow.
+- **One session per project at a time.** Commands that change a project lock it. If you get
+  `project ... is in use by another remake.py (pid N, `animate`, ...)`, another session is
+  working on it: tell the user and wait, or work on a different project. Never delete
+  `.remake.lock`; the lock is released when that process exits. `status` and `models` always work.
 
 ## Choosing models (cost)
 

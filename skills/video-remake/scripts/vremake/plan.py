@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -131,7 +132,7 @@ class Plan:
 
     def save(self) -> None:
         path = self.root / PLAN_FILE
-        tmp = path.with_suffix(".json.tmp")
+        tmp = path.with_name(f"{PLAN_FILE}.{os.getpid()}.tmp")   # unique per process
         tmp.write_text(json.dumps(self.data, indent=2) + "\n")
         tmp.replace(path)
 

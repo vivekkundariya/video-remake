@@ -41,7 +41,11 @@ Add to this file when you learn something new.
   scene detector and were missed entirely. Always check each scene sheet for a caption/title
   change plus a new pose; find the cut with a 10 fps tile and pass `--cuts`.
 - `stills` with `jobs` > 1 failed some scenes with "client has been closed" (not charged).
-  Setting `settings.jobs` to 1 fixed it.
+  Cause: parallel jobs raced to create the Gemini client and the discarded one closed the
+  shared connection. Fixed in the backend (client creation is locked), so `jobs` > 1 is safe again.
+- Two sessions on the same project used to overwrite each other's `plan.json` (last save
+  wins) and could each pass the budget check. Writing commands now hold a per-project lock,
+  so the second session fails fast with "project ... is in use".
 - The image model put the wristband on the wrong wrist in 4 of 6 stills despite the notes.
 - Machine setups the model mixes up (adductor vs abductor) need the pad placement spelled
   out in `start_pose`, `props` and `invariants` ("pads on the INSIDE of the knees").

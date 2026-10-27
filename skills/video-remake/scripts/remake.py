@@ -30,12 +30,15 @@ from vremake.analyze import analyze  # noqa: E402
 from vremake.assemble import assemble  # noqa: E402
 from vremake.backends import BackendError  # noqa: E402
 from vremake.generate import NeedsConfirmation, make_clips, make_stills  # noqa: E402
+from vremake.lock import project_lock  # noqa: E402
 from vremake.media import MediaError, probe, require_ffmpeg  # noqa: E402
 from vremake.plan import Plan, PlanError, assign, parse_assignment  # noqa: E402
 from vremake.pricing import CHECKED, IMAGE_PRICES, VIDEO_PRICES  # noqa: E402
 from vremake.qc import qc  # noqa: E402
 
 PLAN_SECTIONS = ("settings", "style", "character")
+# Commands that write to the project take its lock; status/models/color only read.
+WRITES_PROJECT = {"init", "analyze", "stills", "animate", "qc", "assemble", "set", "import-clip"}
 
 
 def _copy_input(src: str, dest_dir: Path, name: str) -> str:
@@ -272,7 +275,13 @@ def main(argv=None) -> int:
     try:
         if args.command not in ("color", "models"):
             require_ffmpeg()
-        args.fn(args)
+        if args.command in WRITES_PROJECT:
+            if args.command == "init":
+                Path(args.project).mkdir(parents=True, exist_ok=True)
+            with project_lock(args.project, args.command):
+                args.fn(args)
+        else:
+            args.fn(args)
     except NeedsConfirmation as exc:
         print(exc, file=sys.stderr)
         return 2

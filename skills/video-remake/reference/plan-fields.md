@@ -1,6 +1,7 @@
 # plan.json reference
 
-Paths are relative to the project folder.
+Paths are relative to the project folder. `.remake.lock` in the same folder is the
+one-writer-at-a-time lock (see SKILL.md); leave it alone.
 
 ## Top level
 

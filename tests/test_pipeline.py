@@ -100,3 +100,29 @@ def test_model_override_changes_estimate_for_one_run(tmp_path, source_video, cha
     assert plan["settings"]["image_model"] == "gemini-3-pro-image"  # overrides are per run
     listing = _ok(run_cli("models", project)).stdout
     assert "gemini-nano-banana-2.1" in listing and "One full pass" in listing
+
+
+def test_second_session_gets_project_in_use_error(tmp_path, source_video, character_sheet):
+    import sys
+    import time
+
+    from conftest import SCRIPTS
+    project = tmp_path / "shared"
+    _ok(run_cli("init", project, "--video", source_video, "--character", character_sheet))
+    # Another session holding the project, e.g. a long `animate` run.
+    holder = subprocess.Popen(
+        [sys.executable, "-c",
+         "import sys, time; sys.path.insert(0, sys.argv[1]); from vremake.lock import project_lock\n"
+         "with project_lock(sys.argv[2], 'animate'):\n    print('locked', flush=True); time.sleep(30)",
+         str(SCRIPTS), str(project)], stdout=subprocess.PIPE, text=True)
+    try:
+        assert holder.stdout.readline().strip() == "locked"
+        busy = run_cli("analyze", project)
+        assert busy.returncode == 1
+        assert "in use" in busy.stderr and str(holder.pid) in busy.stderr and "animate" in busy.stderr
+        assert run_cli("status", project).returncode == 0          # read-only commands still work
+    finally:
+        holder.kill()
+        holder.wait()
+    time.sleep(0.1)
+    _ok(run_cli("analyze", project))                                # lock is gone with the process

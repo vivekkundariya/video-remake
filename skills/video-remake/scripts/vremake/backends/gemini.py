@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import io
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -30,27 +31,35 @@ class GeminiBackend:
         self.image_model = image_model
         self.video_model = video_model
         self._client = None
+        # Stills and clips run in parallel threads that share one client. Without the lock two
+        # threads can each build a client; the one overwritten is garbage-collected, and
+        # genai.Client.__del__ closes the HTTP connection the other thread is still using
+        # ("Cannot send a request, as the client has been closed").
+        self._lock = threading.Lock()
 
     def client(self, allow_vertex: bool = True):
-        if self._client is not None:
-            return self._client
+        with self._lock:
+            if self._client is None:
+                self._client = self._build_client()
+            client = self._client
+        if not allow_vertex and getattr(client, "vertexai", False):
+            raise BackendError("video generation needs the Gemini API; unset GOOGLE_GENAI_USE_VERTEXAI")
+        return client
+
+    def _build_client(self):
         try:
             from google import genai
         except ImportError as exc:
             raise BackendError("google-genai is not installed: pip install google-genai") from exc
         if os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("true", "1", "yes"):
-            if not allow_vertex:
-                raise BackendError("video generation needs the Gemini API; unset GOOGLE_GENAI_USE_VERTEXAI")
             project = os.environ.get("GOOGLE_CLOUD_PROJECT")
             if not project:
                 raise BackendError("GOOGLE_GENAI_USE_VERTEXAI is set but GOOGLE_CLOUD_PROJECT is not")
-            self._client = genai.Client(vertexai=True, project=project,
-                                        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
-        else:
-            if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
-                raise BackendError("GEMINI_API_KEY is not set (get one at https://aistudio.google.com/apikey)")
-            self._client = genai.Client()
-        return self._client
+            return genai.Client(vertexai=True, project=project,
+                                location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"))
+        if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+            raise BackendError("GEMINI_API_KEY is not set (get one at https://aistudio.google.com/apikey)")
+        return genai.Client()
 
     # -- stills ----------------------------------------------------------------------
 
