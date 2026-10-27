@@ -61,10 +61,13 @@ posterized stills and still-image clips instead of calling an API.
 
 ## Cost
 
-With the Gemini backend, expect roughly $0.14 per still and $0.10 per second of 720p video
-(about $1 per clip). An 8-scene reel is about $10 including a few retries. Paid commands
-print an estimate and do nothing without `--yes`, and `settings.budget_usd` is a hard cap.
-Prices change, so update `settings.costs` to match current pricing.
+With the Gemini backend, stills cost $0.03–0.13 depending on the model, and clips about
+$1 each (`gemini-omni-1.1-flash`, ~$0.10/s at 720p; it is the only Gemini video model).
+An 8-scene reel is about $8.50–9.50 per pass, and clips are ~90% of that.
+`remake.py models PROJECT` prints the price table and estimates a full pass for each image model,
+and [reference/models.md](skills/video-remake/reference/models.md) explains how to choose.
+Paid commands print an estimate and do nothing without `--yes`, and `settings.budget_usd` is a
+hard cap. Prices live in `scripts/vremake/pricing.py`; update them when Google's pricing changes.
 
 ## Backends
 

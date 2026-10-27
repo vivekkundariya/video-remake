@@ -18,7 +18,7 @@ DEFAULT_SETTINGS = {
     "aspect_ratio": "9:16",          # generation aspect ratio: 9:16 or 16:9
     "image_backend": "gemini",       # gemini | placeholder
     "video_backend": "gemini",       # gemini | placeholder
-    "image_model": "gemini-3-pro-image-preview",
+    "image_model": "gemini-3-pro-image",   # see reference/models.md for cheaper options
     "video_model": "gemini-omni-1.1-flash",
     "image_size": "2K",
     "video_resolution": "720p",
@@ -27,7 +27,7 @@ DEFAULT_SETTINGS = {
     "audio": "original",             # original | none | path to an audio file
     "slowmo": "mci",                 # frame interpolation when a clip is stretched: mci | blend | dup
     "jobs": 3,                       # parallel generations
-    # Rough list prices used for budget checks. Check current pricing; these are estimates.
+    # Fallback prices for models missing from vremake/pricing.py.
     "costs": {
         "image_usd": 0.14,
         "video_usd_per_second": 0.10,

@@ -30,6 +30,19 @@ first run. Without uv: `pip install google-genai pillow`, then `python3 <skill-d
 - `--backend placeholder` on `init` runs the whole pipeline free and offline, which is
   useful for a dry run or for demonstrating the flow.
 
+## Choosing models (cost)
+
+Read `reference/models.md` before the first paid step. `remake.py models PROJECT` estimates
+a full pass for each image model. The short version:
+
+- **Clips are ~90% of the cost** (~$1 each; `gemini-omni-1.1-flash` is the only video model).
+  Save money by avoiding clip re-rolls, not by buying cheaper stills.
+- Make stills with `gemini-nano-banana-2.1` at 2K ($0.05). Move a scene to
+  `gemini-3-pro-image` ($0.134) after 2.1 fails on it once, or for the first anchor still.
+  Use `gemini-3.1-flash-lite-image` ($0.03, 1K) only for throwaway pose drafts.
+- Override models for one run with `--model`, `--size` (stills) or `--resolution` (animate).
+  When you show the user an estimate, name the model it assumes.
+
 ## 1. Init and analyze
 
 ```bash

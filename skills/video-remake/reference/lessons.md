@@ -35,3 +35,16 @@ Add to this file when you learn something new.
 ## Assembly
 - Allocate frames from cumulative scene boundaries; per-scene rounding lost 0.2 s over 8 scenes.
 - Pad with the last frame (`tpad`) so a short clip can never shorten a scene.
+
+## From the leg-workout remake (6 scenes, 16 s, white-studio 3D source)
+- Hard cuts between different exercises on the same white background scored near 0 on the
+  scene detector and were missed entirely. Always check each scene sheet for a caption/title
+  change plus a new pose; find the cut with a 10 fps tile and pass `--cuts`.
+- `stills` with `jobs` > 1 failed some scenes with "client has been closed" (not charged).
+  Setting `settings.jobs` to 1 fixed it.
+- The image model put the wristband on the wrong wrist in 4 of 6 stills despite the notes.
+- Machine setups the model mixes up (adductor vs abductor) need the pad placement spelled
+  out in `start_pose`, `props` and `invariants` ("pads on the INSIDE of the knees").
+- A clip that barely moved (seated leg curl) was fixed in one regeneration by describing the
+  range of motion as an invariant ("lower legs sweep through a large arc, never still more
+  than half a second") and then picking the active window with `use.in` / `use.length`.

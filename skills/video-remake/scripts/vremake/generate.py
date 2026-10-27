@@ -8,6 +8,7 @@ from pathlib import Path
 from .backends import get_image_backend, get_video_backend
 from .media import contact_sheet, duration
 from .plan import Plan, PlanError
+from .pricing import image_price, video_price_per_second
 from .prompts import still_prompt, video_prompt
 
 
@@ -29,6 +30,11 @@ def _check_budget(plan: Plan, estimate: float, what: str, yes: bool) -> None:
     if estimate > 0 and not yes:
         raise NeedsConfirmation(f"{what} will cost ~${estimate:.2f} (spent so far ${plan.spent:.2f}, "
                                 f"budget ${plan.settings['budget_usd']:.2f}). Re-run with --yes to proceed.")
+
+
+def _run_settings(plan: Plan, **overrides) -> dict:
+    """Project settings with this run's command-line overrides (None = keep)."""
+    return {**plan.settings, **{k: v for k, v in overrides.items() if v is not None}}
 
 
 def _run_parallel(jobs: list, fn, workers: int):
@@ -71,17 +77,20 @@ def _still_inputs(plan: Plan, scene: dict, which: str) -> tuple[list[Path], list
     return [p for p, _ in refs], labels, pose_ref
 
 
-def make_stills(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: bool = False) -> list[dict]:
+def make_stills(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: bool = False,
+                model: str | None = None, size: str | None = None) -> list[dict]:
     scenes = plan.select(ids)
     for s in scenes:
         if not (s["start_pose"] or s["description"]):
             raise PlanError(f"{s['id']}: describe the scene first (start_pose or description)")
     starts = [s for s in scenes if force or not s["still_start"]]
     ends = [s for s in scenes if s["end_pose"] and (force or not s["still_end"] or s in starts)]
-    price = 0.0 if plan.settings["image_backend"] == "placeholder" else plan.settings["costs"]["image_usd"]
-    _check_budget(plan, price * (len(starts) + len(ends)), f"{len(starts) + len(ends)} still(s)", yes)
+    run = _run_settings(plan, image_model=model, image_size=size)
+    price = image_price(run, run["image_model"], run["image_size"])
+    _check_budget(plan, price * (len(starts) + len(ends)),
+                  f"{len(starts) + len(ends)} still(s) with {run['image_model']} at {run['image_size']}", yes)
 
-    backend = get_image_backend(plan.settings)
+    backend = get_image_backend(run)
     out_dir = plan.dir("stills")
     made: list[dict] = []
 
@@ -90,8 +99,8 @@ def make_stills(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: 
         images, labels, pose_ref = _still_inputs(plan, scene, which)
         prompt = still_prompt(plan.data, scene, which, labels, pose_ref is not None)
         out = _next_version(out_dir, f"{scene['id']}_{which}", ".png")
-        backend.generate_image(prompt, images, out, aspect_ratio=plan.settings["aspect_ratio"],
-                               size=plan.settings["image_size"], pose_ref=pose_ref)
+        backend.generate_image(prompt, images, out, aspect_ratio=run["aspect_ratio"],
+                               size=run["image_size"], pose_ref=pose_ref)
         return out
 
     errors = []
@@ -103,7 +112,7 @@ def make_stills(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: 
                 continue
             scene[f"still_{which}"] = plan.rel(result)
             scene["stills_approved"] = False
-            plan.record("still", scene["id"], price, plan.rel(result))
+            plan.record("still", scene["id"], price, f"{plan.rel(result)} {run['image_model']} {run['image_size']}")
             made.append({"scene": scene["id"], "which": which, "path": result})
         plan.save()
 
@@ -119,7 +128,8 @@ def make_stills(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: 
 # -- clips -----------------------------------------------------------------------------
 
 def make_clips(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: bool = False,
-               skip_approval: bool = False) -> list[dict]:
+               skip_approval: bool = False, model: str | None = None,
+               resolution: str | None = None) -> list[dict]:
     scenes = [s for s in plan.select(ids) if force or not s["clip"]]
     for s in scenes:
         if not s["still_start"]:
@@ -127,12 +137,13 @@ def make_clips(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: b
         if not (s["stills_approved"] or skip_approval):
             raise PlanError(f"{s['id']}: stills are not approved; review them, then "
                             f"`set <project> {s['id']} stills_approved=true`")
-    costs = plan.settings["costs"]
-    free = plan.settings["video_backend"] == "placeholder"
-    per_clip = 0.0 if free else costs["video_usd_per_second"] * costs["video_seconds_estimate"]
-    _check_budget(plan, per_clip * len(scenes), f"{len(scenes)} clip(s)", yes)
+    run = _run_settings(plan, video_model=model, video_resolution=resolution)
+    per_second = video_price_per_second(run, run["video_model"])
+    per_clip = per_second * run["costs"]["video_seconds_estimate"]
+    _check_budget(plan, per_clip * len(scenes),
+                  f"{len(scenes)} clip(s) with {run['video_model']} at {run['video_resolution']}", yes)
 
-    backend = get_video_backend(plan.settings)
+    backend = get_video_backend(run)
     out_dir = plan.dir("clips")
 
     def generate(scene):
@@ -141,8 +152,8 @@ def make_clips(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: b
             images.append(plan.path(scene["still_end"]))
         out = _next_version(out_dir, scene["id"], ".mp4")
         interaction = backend.generate_video(video_prompt(scene, len(images) == 2), images, out,
-                                             aspect_ratio=plan.settings["aspect_ratio"],
-                                             resolution=plan.settings["video_resolution"])
+                                             aspect_ratio=run["aspect_ratio"],
+                                             resolution=run["video_resolution"])
         return out, interaction
 
     made, errors = [], []
@@ -152,10 +163,11 @@ def make_clips(plan: Plan, ids: list[str] | None, *, force: bool = False, yes: b
             continue
         out, interaction = result
         seconds = duration(out)
-        cost = 0.0 if free else costs["video_usd_per_second"] * seconds
+        cost = per_second * seconds
         scene.update(clip=plan.rel(out), interaction_id=interaction, clip_approved=False,
                      use={"in": 0.0, "length": None})
-        plan.record("clip", scene["id"], cost, f"{plan.rel(out)} ({seconds:.1f}s) id={interaction}")
+        plan.record("clip", scene["id"], cost, f"{plan.rel(out)} ({seconds:.1f}s) {run['video_model']} "
+                    f"{run['video_resolution']} id={interaction}")
         made.append({"scene": scene["id"], "path": out, "seconds": seconds, "interaction_id": interaction})
     plan.save()
     if errors:

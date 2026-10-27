@@ -82,3 +82,21 @@ def test_import_clip_and_fill_missing(tmp_path, source_video, character_sheet):
     _ok(run_cli("import-clip", project, "s02", source_video, "--use-in", "0.5", "--approve"))
     _ok(run_cli("assemble", project, "--fill-missing", "original"))
     assert abs(_video_seconds(project / "final.mp4") - 6.0) < 0.05
+
+
+def test_model_override_changes_estimate_for_one_run(tmp_path, source_video, character_sheet):
+    project = tmp_path / "models"
+    _ok(run_cli("init", project, "--video", source_video, "--character", character_sheet))
+    _ok(run_cli("analyze", project))
+    _ok(run_cli("set", project, "s01", "start_pose=standing"))
+    pro = run_cli("stills", project, "--scene", "s01")
+    lite = run_cli("stills", project, "--scene", "s01", "--model", "gemini-3.1-flash-lite-image", "--size", "1K")
+    assert pro.returncode == lite.returncode == 2
+    assert "~$0.13" in pro.stderr and "gemini-3-pro-image" in pro.stderr
+    assert "~$0.03" in lite.stderr and "gemini-3.1-flash-lite-image" in lite.stderr
+    bad = run_cli("stills", project, "--scene", "s01", "--model", "gemini-3.1-flash-lite-image")
+    assert bad.returncode == 1 and "image_size" in bad.stderr      # lite has no 2K
+    plan = json.loads((project / "plan.json").read_text())
+    assert plan["settings"]["image_model"] == "gemini-3-pro-image"  # overrides are per run
+    listing = _ok(run_cli("models", project)).stdout
+    assert "gemini-nano-banana-2.1" in listing and "One full pass" in listing

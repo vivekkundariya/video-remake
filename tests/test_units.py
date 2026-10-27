@@ -80,3 +80,24 @@ def test_prompts_include_scene_fields():
     assert "hanging from the bar" in still and "wristband" in still and "pose reference" in still
     video = video_prompt(scene, has_end_frame=True)
     assert "first and last frame" in video and "hands never leave the bar" in video and "4.0 seconds" in video
+
+
+def _settings(**overrides):
+    return {**DEFAULT_SETTINGS, **overrides}
+
+
+def test_image_price_uses_model_table_and_rejects_unsupported_size():
+    from vremake.pricing import image_price
+    assert image_price(_settings(), "gemini-nano-banana-2.1", "2K") == 0.0504
+    assert image_price(_settings(), "gemini-3-pro-image", "4K") == 0.24
+    with pytest.raises(PlanError, match="1K"):
+        image_price(_settings(), "gemini-3.1-flash-lite-image", "2K")
+
+
+def test_prices_fall_back_to_settings_and_placeholder_is_free():
+    from vremake.pricing import image_price, video_price_per_second
+    assert image_price(_settings(), "some-new-model", "2K") == DEFAULT_SETTINGS["costs"]["image_usd"]
+    assert video_price_per_second(_settings(), "gemini-omni-1.1-flash") == 0.10
+    free = _settings(image_backend="placeholder", video_backend="placeholder")
+    assert image_price(free, "gemini-3-pro-image", "2K") == 0.0
+    assert video_price_per_second(free, "gemini-omni-1.1-flash") == 0.0

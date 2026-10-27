@@ -19,8 +19,8 @@ Paths are relative to the project folder.
 |---|---|---|
 | `aspect_ratio` | from source | `9:16` or `16:9` for generation |
 | `image_backend` / `video_backend` | `gemini` | `gemini` or `placeholder` (free, offline) |
-| `image_model` | `gemini-3-pro-image-preview` | |
-| `video_model` | `gemini-omni-1.1-flash` | |
+| `image_model` | `gemini-3-pro-image` | see `models.md`; `gemini-nano-banana-2.1` is the cheaper choice for most finals |
+| `video_model` | `gemini-omni-1.1-flash` | the only Gemini video model |
 | `image_size` | `2K` | `1K`, `2K`, `4K` |
 | `video_resolution` | `720p` | `360p` for cheap drafts |
 | `pose_reference` | `frame` | send the original frame as a pose guide, or `none` (e.g. if the provider rejects real people in inputs) |
@@ -28,7 +28,7 @@ Paths are relative to the project folder.
 | `audio` | `original` | `original`, `none`, or a path to an audio file |
 | `slowmo` | `mci` | how stretched clips are interpolated: `mci` (motion), `blend`, `dup` |
 | `jobs` | 3 | parallel generations |
-| `costs` | | price estimates used for budget checks; update them when pricing changes |
+| `costs` | | fallback prices for models not in `vremake/pricing.py` |
 | `caption_style` | pink pill | `font` (path or null), `font_scale`, `bg`, `fg`, `pad_x`, `pad_y`, `radius`, `line_gap`, all relative to video width |
 
 ## scene

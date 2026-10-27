@@ -32,6 +32,7 @@ from vremake.backends import BackendError  # noqa: E402
 from vremake.generate import NeedsConfirmation, make_clips, make_stills  # noqa: E402
 from vremake.media import MediaError, probe, require_ffmpeg  # noqa: E402
 from vremake.plan import Plan, PlanError, assign, parse_assignment  # noqa: E402
+from vremake.pricing import CHECKED, IMAGE_PRICES, VIDEO_PRICES  # noqa: E402
 from vremake.qc import qc  # noqa: E402
 
 PLAN_SECTIONS = ("settings", "style", "character")
@@ -77,7 +78,7 @@ def cmd_analyze(args):
 
 def cmd_stills(args):
     plan = Plan.load(args.project)
-    made = make_stills(plan, args.scene, force=args.force, yes=args.yes)
+    made = make_stills(plan, args.scene, force=args.force, yes=args.yes, model=args.model, size=args.size)
     for m in made:
         print(f"{m['scene']} {m['which']}: {m['path']}")
     if made:
@@ -88,7 +89,8 @@ def cmd_stills(args):
 
 def cmd_animate(args):
     plan = Plan.load(args.project)
-    made = make_clips(plan, args.scene, force=args.force, yes=args.yes, skip_approval=args.skip_approval)
+    made = make_clips(plan, args.scene, force=args.force, yes=args.yes, skip_approval=args.skip_approval,
+                      model=args.model, resolution=args.resolution)
     for m in made:
         print(f"{m['scene']}: {m['path']} ({m['seconds']:.1f}s) interaction_id={m['interaction_id']}")
     print(f"spent so far: ${plan.spent:.2f} of ${plan.settings['budget_usd']:.2f}" if made
@@ -146,6 +148,29 @@ def cmd_import_clip(args):
     print(f"{scene['id']}: using {dest}")
 
 
+def cmd_models(args):
+    plan = Plan.load(args.project) if args.project else None
+    print(f"Image models, USD per still (list prices checked {CHECKED}):")
+    sizes = ["0.5K", "1K", "2K", "4K"]
+    print(f"  {'model':30}" + "".join(f"{s:>8}" for s in sizes))
+    for model, prices in IMAGE_PRICES.items():
+        print(f"  {model:30}" + "".join(f"{prices[s]:>8.3f}" if s in prices else f"{'-':>8}" for s in sizes))
+    print("Video models, USD per second (720p rate; lower resolutions cost no more):")
+    for model, price in VIDEO_PRICES.items():
+        print(f"  {model:30}{price:>8.3f}   (~${price * 10:.2f} per 10 s clip)")
+    if plan:
+        st = plan.settings
+        n = len(plan.scenes)
+        ends = sum(1 for s in plan.scenes if s["end_pose"])
+        print(f"\nThis project: {st['image_model']} at {st['image_size']}, {st['video_model']} at "
+              f"{st['video_resolution']}; {n} scenes ({ends} with end stills). One full pass with no retries:")
+        for model, prices in IMAGE_PRICES.items():
+            size = st["image_size"] if st["image_size"] in prices else next(iter(prices))
+            stills = prices[size] * (n + ends)
+            clips = VIDEO_PRICES.get(st["video_model"], 0.10) * st["costs"]["video_seconds_estimate"] * n
+            print(f"  stills {model:28} {size:>4}: ${stills:6.2f} + clips ${clips:5.2f} = ${stills + clips:6.2f}")
+
+
 def cmd_color(args):
     from PIL import Image
     im = Image.open(args.image).convert("RGB")
@@ -189,7 +214,12 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--scene", action="append", help="limit to scene id (repeatable)")
         s.add_argument("--force", action="store_true", help="regenerate even if an asset exists")
         s.add_argument("--yes", action="store_true", help="confirm the estimated spend")
-        if name == "animate":
+        s.add_argument("--model", help="model for this run only (default: settings); see reference/models.md")
+        if name == "stills":
+            s.add_argument("--size", choices=["0.5K", "1K", "2K", "4K"], help="image size for this run only")
+        else:
+            s.add_argument("--resolution", choices=["360p", "720p", "1080p", "4k"],
+                           help="video resolution for this run only")
             s.add_argument("--skip-approval", action="store_true", help="animate stills that are not approved")
         s.set_defaults(fn=fn)
 
@@ -224,6 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--approve", action="store_true")
     s.set_defaults(fn=cmd_import_clip)
 
+    s = sub.add_parser("models", help="list models and prices; with a project, estimate a full pass")
+    s.add_argument("project", nargs="?")
+    s.set_defaults(fn=cmd_models)
+
     s = sub.add_parser("color", help="print the hex colour around a pixel (for caption styles)")
     s.add_argument("image")
     s.add_argument("x", type=int)
@@ -236,7 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        if args.command != "color":
+        if args.command not in ("color", "models"):
             require_ffmpeg()
         args.fn(args)
     except NeedsConfirmation as exc:
